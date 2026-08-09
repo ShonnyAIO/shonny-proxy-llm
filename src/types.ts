@@ -7,6 +7,7 @@ export interface ChatMessage {
 
 export interface AIService {
   name: string;
+  isAvailable?: () => boolean;
   // Devuelve un generador asíncrono para emitir los fragmentos del texto en tiempo real
-  chat: (messages: ChatMessage[]) => AsyncGenerator<string, void, unknown>;
+  chat: (messages: ChatMessage[]) => AsyncGenerator<string, void, unknown> | AsyncIterable<string>;
 }

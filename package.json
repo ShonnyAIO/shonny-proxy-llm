@@ -1,5 +1,6 @@
 {
-  "name": "multiprovider-proxy-ai",
+  "name": "shonny-proxy",
+  "version": "2.0.0",
   "main": "api/index.js",
   "module": "api/index.js",
   "type": "module",

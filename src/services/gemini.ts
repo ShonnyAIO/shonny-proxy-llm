@@ -5,6 +5,7 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 export const geminiService: AIService = {
     name: 'Gemini',
+    isAvailable: () => Boolean(process.env.GEMINI_API_KEY),
     async *chat(messages: ChatMessage[]) {
         try {
             // Extract system message if present
@@ -50,7 +51,7 @@ export const geminiService: AIService = {
             }
         } catch (error) {
             console.error('Error in Gemini service:', error);
-            yield `[Error Gemini]: ${(error as Error).message}`;
+            throw new Error(`[Gemini Error]: ${(error as Error).message}`);
         }
     }
 };
