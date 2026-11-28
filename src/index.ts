@@ -482,9 +482,12 @@ export const app = new Elysia()
 
 const port = Number(process.env.PORT) || 3000;
 
-// En Vercel la función exporta el handler (src/vercel.ts); el servidor solo arranca en local o Docker.
+// En Vercel la función es el export por defecto (al final); el servidor solo arranca en local o Docker.
 if (!process.env.VERCEL) app.listen(port, () => {
   console.log(`🚀 ShonnyProxy v2.0 ejecutándose en http://localhost:${port}`);
   console.log(`📑 Documentación Swagger: http://localhost:${port}/swagger`);
   console.log(`📡 OpenAI Endpoint: http://localhost:${port}/v1/chat/completions`);
 });
+
+// Vercel detecta Elysia y usa este archivo como función: exige que la app sea el export por defecto.
+export default app;
