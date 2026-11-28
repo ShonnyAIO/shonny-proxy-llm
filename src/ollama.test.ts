@@ -18,10 +18,12 @@ const broken = (): AIService => ({
   async *chat() { throw new Error(`[ShonnyProxy] SecretProvider-${n} API HTTP 429: rate limited`); }
 });
 
+// Las pruebas leen JSON de forma libre: `any` evita afirmar el tipo en cada línea.
+type Res = Omit<Response, 'json'> & { json(): Promise<any> };
 const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
-  app.handle(new Request(`http://localhost${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) }));
-const get = (path: string) => app.handle(new Request(`http://localhost${path}`));
-const ndjson = async (r: Response) => (await r.text()).trim().split('\n').map(l => JSON.parse(l));
+  app.handle(new Request(`http://localhost${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) })) as Promise<Res>;
+const get = (path: string) => app.handle(new Request(`http://localhost${path}`)) as Promise<Res>;
+const ndjson = async (r: Res) => (await r.text()).trim().split('\n').map(l => JSON.parse(l));
 
 beforeEach(() => { delete process.env.PROXY_API_KEY; });
 
@@ -66,7 +68,7 @@ describe('POST /api/chat', () => {
 
   test('acepta JSON sin Content-Type (como `curl -d` y los clientes de Ollama)', async () => {
     providers = [ok('sí')];
-    const r = await app.handle(new Request('http://localhost/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: JSON.stringify({ ...req, stream: false }) }));
+    const r: Res = await app.handle(new Request('http://localhost/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: JSON.stringify({ ...req, stream: false }) }));
     expect((await r.json()).message.content).toBe('sí');
   });
 

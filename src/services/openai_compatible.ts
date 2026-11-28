@@ -41,7 +41,7 @@ export class OpenAICompatibleService implements AIService {
     if (this.apiKeys.length === 0) return '';
     const key = this.apiKeys[this.currentKeyIndex % this.apiKeys.length];
     this.currentKeyIndex = (this.currentKeyIndex + 1) % this.apiKeys.length;
-    return key;
+    return key ?? '';
   }
 
   async *chat(messages: Message[], modelOverride?: string): AsyncIterable<string> {
